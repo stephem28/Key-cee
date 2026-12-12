@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KeyCee’s SmartSplit L.</title>
+  <meta name="theme-color" content="#9A8A18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SmartSplit L." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <style>
+    :root {
+      --bg-alabaster: #F5F4EE;
+      --surface-glass: rgba(255, 255, 252, 0.72);
+      --surface-elevated: rgba(244, 243, 228, 0.84);
+      --ink-primary: #171C16;
+      --ink-secondary: #5A6358;
+      --gg-gold: #9A8A18;
+      --gg-gold-deep: #8A7B10;
+      --gg-gold-light: #E6DB74;
+      --gg-tint: #F4F3E4;
+      --emerald: #1F8A5B;
+      --teal-forest: #1B6B7A;
+      --amber-ochre: #C67D16;
+      --crimson: #C93B3B;
+      --sync-on: #34C759;
+      --sync-off: #FF3B30;
+      --hairline: rgba(44, 48, 22, 0.12);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-alabaster);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    #ambientCediStage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, rgba(154, 138, 24, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 138, 91, 0.07) 1px, transparent 1px);
+      background-size: 34px 34px;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cedi-3d-assembly {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      animation: cedi3dFloatRotate 18s ease-in-out infinite;
+    }
+
+    .cedi-orbit-ring {
+      position: absolute;
+      width: 274px;
+      height: 274px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(154, 138, 24, 0.28);
+      transform: rotateX(62deg) rotateY(14deg);
+    }
+
+    .cedi-layer {
+      position: absolute;
+      font-size: 196px;
+      font-weight: 800;
+      line-height: 1;
+      user-select: none;
+      shape-rendering: geometricPrecision;
+    }
+
+    .cedi-layer.depth-4 { transform: translate3d(-12px, 12px, -36px); color: rgba(21, 94, 62, 0.34); }
+    .cedi-layer.depth-3 { transform: translate3d(-8px, 8px, -24px);  color: rgba(31, 138, 91, 0.50); }
+    .cedi-layer.depth-2 { transform: translate3d(-5px, 5px, -14px);  color: rgba(138, 123, 16, 0.72); }
+    .cedi-layer.depth-1 { transform: translate3d(-2px, 2px, -6px);   color: rgba(154, 138, 24, 0.90); }
+    .cedi-layer.front {
+      transform: translate3d(0px, 0px, 4px);
+      background: linear-gradient(145deg, #F7F4D4 0%, #C4B332 45%, #9A8A18 75%, #1F8A5B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1.25px rgba(247, 244, 212, 0.78);
+    }
+
+    @keyframes cedi3dFloatRotate {
+      0%, 100% { transform: translate3d(0, 8px, 0) rotateY(-18deg) rotateX(8deg); }
+      50%      { transform: translate3d(0, -10px, 0) rotateY(18deg) rotateX(-6deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cedi-3d-assembly, .ios-view-enter, .ios-sheet-panel, .ios-banner-enter, .value-updated-pulse {
+        animation: none !important;
+      }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 98px);
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, var(--gg-gold), var(--emerald));
+      color: #FFFDF5;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(44, 48, 22, 0.16);
+      flex-shrink: 0;
+    }
+
+    .drive-sync-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--sync-off);
+      border: 2px solid var(--bg-alabaster);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: background-color 0.25s ease;
+    }
+
+    .drive-sync-dot.is-on {
+      background: var(--sync-on);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .period-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .period-select {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+      border-radius: 11px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 24px rgba(23, 28, 22, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ios-view-enter {
+      animation: iosViewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes iosViewEnter {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .value-updated-pulse {
+      animation: valuePulse 0.45s ease;
+    }
+
+    @keyframes valuePulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.04); color: var(--gg-gold-deep); }
+      100% { transform: scale(1); }
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-tile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .split-box {
+      background: rgba(244, 243, 228, 0.75);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 10px 8px;
+      min-width: 0;
+    }
+
+    .split-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gg-gold-deep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .split-amt {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ios-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--ink-primary);
+      min-width: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gg-gold), var(--emerald));
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .btn-primary:active, .btn-secondary:active, .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      background: var(--gg-tint);
+      color: var(--ink-primary);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 6px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink-primary);
+      cursor: pointer;
+      position: relative;
+      min-height: 34px;
+    }
+
+    .cal-day.is-today {
+      border-color: var(--emerald);
+      background: rgba(31, 138, 91, 0.14);
+    }
+
+    .cal-day.is-selected {
+      background: var(--gg-gold);
+      color: #FFFFFF;
+    }
+
+    .cal-day.has-tx::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--teal-forest);
+    }
+
+    .cal-day.is-selected.has-tx::after {
+      background: #FFFFFF;
+    }
+
+    .tx-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-main {
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-side {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tx-amount.income { color: var(--emerald); }
+    .tx-amount.expense { color: var(--crimson); }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gg-gold), var(--teal-forest));
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .floating-tab-dock {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(var(--safe-bottom) + 10px);
+      max-width: 408px;
+      margin: 0 auto;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-radius: 26px;
+      background: rgba(255, 255, 252, 0.36);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 12px 32px rgba(23, 28, 22, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 20px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+    }
+
+    .tab-btn.is-active {
+      background: rgba(244, 243, 228, 0.62);
+      color: var(--gg-gold-deep);
+      box-shadow: 0 0 14px rgba(154, 138, 24, 0.22);
+    }
+
+    .svg-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .banner-toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 16px;
+      right: 16px;
+      max-width: 408px;
+      margin: 0 auto;
+      z-index: 60;
+      background: rgba(23, 28, 22, 0.9);
+      color: #FFFDF5;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      animation: bannerIn 0.24s ease;
+    }
+
+    @keyframes bannerIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="icon-key-primary" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7.5" cy="12" r="4"/>
+        <path d="M11.5 12H21M18 12v3M21 12v2.5"/>
+      </g>
+      <g id="icon-key-vault" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <circle cx="10" cy="12" r="2.5"/>
+        <path d="M12.5 12H18"/>
+      </g>
+      <g id="icon-key-sync" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15"/>
+        <path d="M4 12a8 8 0 0 1 13.66-5.66L20 9"/>
+      </g>
+      <g id="icon-plus" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"/>
+      </g>
+      <g id="icon-trash" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div id="ambientCediStage" aria-hidden="true">
+    <div class="cedi-3d-assembly">
+      <div class="cedi-orbit-ring"></div>
+      <div class="cedi-layer depth-4">₵</div>
+      <div class="cedi-layer depth-3">₵</div>
+      <div class="cedi-layer depth-2">₵</div>
+      <div class="cedi-layer depth-1">₵</div>
+      <div class="cedi-layer front">₵</div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="logo-badge" id="headerLogoBadge">
+          KC
+          <span class="drive-sync-dot" id="topDriveSyncDot" title="Google Drive Sync Status"></span>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">KeyCee’s SmartSplit L.</div>
+          <div class="brand-sub" id="headerSubText">2026–2053 Ledger</div>
+        </div>
+      </div>
+
+      <div class="period-controls">
+        <select id="monthSelect" class="period-select" aria-label="Month"></select>
+        <select id="yearSelect" class="period-select" aria-label="Year"></select>
+      </div>
+    </header>
+
+    <main id="viewContainer" class="ios-view-enter"></main>
+  </div>
+
+  <nav class="floating-tab-dock" aria-label="Primary Navigation">
+    <button type="button" class="tab-btn is-active" data-tab="dashboard" id="tab-dashboard">
+      <svg class="svg-icon"><use href="#icon-key-primary"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="transactions" id="tab-transactions">
+      <svg class="svg-icon"><use href="#icon-key-sync"/></svg>
+      <span>Ledger</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="savings" id="tab-savings">
+      <svg class="svg-icon"><use href="#icon-key-vault"/></svg>
+      <span>Savings</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="profile" id="tab-profile">
+      <span id="tabAvatarMini" style="width:16px;height:16px;border-radius:50%;background:var(--gg-gold);color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;">K</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      const MIN_YEAR = 2026;
+      const MAX_YEAR = 2053;
+      const STORAGE_KEY = "keycees_smartsplit_l_state_v1";
+
+      const defaultState = {
+        activeTab: "dashboard",
+        selectedYear: 2026,
+        selectedMonth: 11,
+        selectedDay: 12,
+        splits: { needs: 50, wants: 30, savings: 20 },
+        profile: {
+          name: "KeyCee",
+          currency: "₵",
+          driveConnected: false,
+          lastSync: "Not connected",
+          avatarDataUrl: ""
+        },
+        transactions: [
+          { id: "tx-1", title: "Monthly Salary", amount: 6500, type: "income", bucket: "needs", date: "2026-12-01" },
+          { id: "tx-2", title: "Groceries & Provisions", amount: 640, type: "expense", bucket: "needs", date: "2026-12-05" },
+          { id: "tx-3", title: "Weekend Outing", amount: 220, type: "expense", bucket: "wants", date: "2026-12-12" },
+          { id: "tx-4", title: "Vault Allocation", amount: 1300, type: "expense", bucket: "savings", date: "2026-12-12" }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            splits: { ...defaultState.splits, ...(parsed.splits || {}) },
+            profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : defaultState.transactions
+          };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById("toastContainer");
+        container.innerHTML = `<div class="banner-toast">${msg}</div>`;
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { container.innerHTML = ""; }, 2400);
+      }
+
+      function clampYear(y) {
+        const num = parseInt(y, 10);
+        if (Number.isNaN(num)) return MIN_YEAR;
+        return Math.min(MAX_YEAR, Math.max(MIN_YEAR, num));
+      }
+
+      function formatMoney(val) {
+        const curr = state.profile.currency || "₵";
+        const num = Number(val) || 0;
+        return `${curr}${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function updateDriveIndicator() {
+        const dot = document.getElementById("topDriveSyncDot");
+        if (!dot) return;
+        const connected = !!state.profile.driveConnected;
+        dot.classList.toggle("is-on", connected);
+        dot.title = connected ? "Google Drive Sync: ON" : "Google Drive Sync: OFF";
+      }
+
+      function updateTabAvatar() {
+        const mini = document.getElementById("tabAvatarMini");
+        if (!mini) return;
+        if (state.profile.avatarDataUrl) {
+          mini.innerHTML = `<img src="${state.profile.avatarDataUrl}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">`;
+        } else {
+          const init = (state.profile.name || "K").trim().charAt(0).toUpperCase() || "K";
+          mini.textContent = init;
+        }
+      }
+
+      function initPeriodSelectors() {
+        const monthSel = document.getElementById("monthSelect");
+        const yearSel = document.getElementById("yearSelect");
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        monthSel.innerHTML = months.map((m, idx) => `<option value="${idx}">${m}</option>`).join("");
+
+        let yearOptions = "";
+        for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+          yearOptions += `<option value="${y}">${y}</option>`;
+        }
+        yearSel.innerHTML = yearOptions;
+
+        state.selectedYear = clampYear(state.selectedYear);
+        monthSel.value = String(state.selectedMonth);
+        yearSel.value = String(state.selectedYear);
+
+        monthSel.addEventListener("change", () => {
+          state.selectedMonth = parseInt(monthSel.value, 10);
+          state.selectedDay = 1;
+          persistState();
+          render();
+        });
+
+        yearSel.addEventListener("change", () => {
+          state.selectedYear = clampYear(yearSel.value);
+          yearSel.value = String(state.selectedYear);
+          state.selectedDay = 1;
+          persistState();
+          render();
+        });
+      }
+
+      function periodTransactions() {
+        return state.transactions.filter(tx => {
+          const parts = (tx.date || "").split("-");
+          if (parts.length !== 3) return false;
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          return y === state.selectedYear && m === state.selectedMonth;
+        });
+      }
+
+      function renderDashboard() {
+        const txs = periodTransactions();
+        const income = txs.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+        const expense = txs.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+        const net = income - expense;
+
+        const basePool = income > 0 ? income : expense;
+        const needsAlloc = basePool * (state.splits.needs / 100);
+        const wantsAlloc = basePool * (state.splits.wants / 100);
+        const savingsAlloc = basePool * (state.splits.savings / 100);
+
+        const defaultDate = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, "0")}-${String(Math.min(state.selectedDay || 1, 28)).padStart(2, "0")}`;
+
+        return `
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:13px;font-weight:700;color:var(--gg-gold-deep);">Overview · ${state.selectedYear}</span>
+              <span style="font-size:11px;color:var(--ink-secondary);">${txs.length} entries</span>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-tile">
+                <div class="metric-label">
+                  <svg class="svg-icon" style="color:var(--emerald)"><use href="#icon-key-primary"/></svg>
+                  <span>Income</span>
+                </div>
+                <div class="metric-value value-updated-pulse" style="color:var(--emerald)">${formatMoney(income)}</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">
+                  <svg class="svg-icon" style="color:var(--crimson)"><use href="#icon-key-vault"/></svg>
+                  <span>Spending</span>
+                </div>
+                <div class="metric-value value-updated-pulse" style="color:var(--crimson)">${formatMoney(expense)}</div>
+              </div>
+            </div>
+            <div class="metric-tile" style="margin-bottom:10px;">
+              <div class="metric-label"><span>Net Balance</span></div>
+              <div class="metric-value value-updated-pulse">${formatMoney(net)}</div>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);">SmartSplit Allocation (${state.splits.needs}/${state.splits.wants}/${state.splits.savings}%)</div>
+            <div class="split-grid">
+              <div class="split-box">
+                <div class="split-title"><span>Needs</span><span>${state.splits.needs}%</span></div>
+                <div class="split-amt">${formatMoney(needsAlloc)}</div>
+              </div>
+              <div class="split-box">
+                <div class="split-title"><span>Wants</span><span>${state.splits.wants}%</span></div>
+                <div class="split-amt">${formatMoney(wantsAlloc)}</div>
+              </div>
+              <div class="split-box">
+                <div class="split-title"><span>Savings</span><span>${state.splits.savings}%</span></div>
+                <div class="split-amt">${formatMoney(savingsAlloc)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Quick Entry</div>
+            <form id="quickEntryForm" class="quick-row">
+              <input type="text" id="qeTitle" class="ios-input" placeholder="Item or source" required />
+              <input type="number" id="qeAmount" class="ios-input" style="width:92px;" step="0.01" min="0.01" placeholder="0.00" required />
+              <button type="submit" class="btn-primary">
+                <svg class="svg-icon"><use href="#icon-plus"/></svg>
+                <span>Add</span>
+              </button>
+            </form>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <select id="qeType" class="period-select" style="flex:1">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <select id="qeBucket" class="period-select" style="flex:1">
+                <option value="needs">Needs</option>
+                <option value="wants">Wants</option>
+                <option value="savings">Savings</option>
+              </select>
+              <input type="date" id="qeDate" class="period-select" style="flex:1.2" value="${defaultDate}" min="${MIN_YEAR}-01-01" max="${MAX_YEAR}-12-31" />
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTransactions() {
+        const year = state.selectedYear;
+        const month = state.selectedMonth;
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date();
+        const isCurrentRealMonth = today.getFullYear() === year && today.getMonth() === month;
+
+        const monthTxs = periodTransactions();
+        const daysWithTx = new Set(monthTxs.map(t => parseInt((t.date || "").split("-")[2], 10)));
+
+        const selectedDateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(state.selectedDay || 1).padStart(2, "0")}`;
+        const dayTxs = monthTxs.filter(t => t.date === selectedDateStr);
+        const listToShow = dayTxs.length > 0 ? dayTxs : monthTxs;
+
+        let calCells = "";
+        for (let i = 0; i < firstDay; i++) {
+          calCells += `<div></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isToday = isCurrentRealMonth && today.getDate() === d;
+          const isSel = state.selectedDay === d;
+          const hasTx = daysWithTx.has(d);
+          calCells += `<button type="button" class="cal-day ${isToday ? "is-today" : ""} ${isSel ? "is-selected" : ""} ${hasTx ? "has-tx" : ""}" data-day="${d}">${d}</button>`;
+        }
+
+        const rowsHtml = listToShow.length === 0
+          ? `<div style="padding:16px 0;text-align:center;font-size:12px;color:var(--ink-secondary);">No transactions recorded for this view.</div>`
+          : listToShow.map(tx => `
+              <div class="tx-row">
+                <div class="tx-main">
+                  <div class="tx-title">${tx.title}</div>
+                  <div class="tx-meta">${tx.date} · ${String(tx.bucket || "needs").toUpperCase()}</div>
+                </div>
+                <div class="tx-side">
+                  <div class="tx-amount ${tx.type === "income" ? "income" : "expense"}">
+                    ${tx.type === "income" ? "+" : "-"}${formatMoney(tx.amount)}
+                  </div>
+                  <button type="button" class="btn-secondary" style="padding:4px 8px;margin-top:4px;" data-del="${tx.id}" aria-label="Delete">
+                    <svg class="svg-icon" style="width:13px;height:13px;"><use href="#icon-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join("");
+
+        return `
+          <div class="glass-card">
+            <div class="calendar-header">
+              <span style="font-size:13px;font-weight:700;">Live Calendar · ${year}-${String(month + 1).padStart(2, "0")}</span>
+              <span style="font-size:11px;color:var(--emerald);font-weight:600;">Day ${state.selectedDay || 1}</span>
+            </div>
+            <div class="calendar-grid">
+              <div class="cal-dow">Su</div><div class="cal-dow">Mo</div><div class="cal-dow">Tu</div>
+              <div class="cal-dow">We</div><div class="cal-dow">Th</div><div class="cal-dow">Fr</div><div class="cal-dow">Sa</div>
+              ${calCells}
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:700;">Ledger Entries (${dayTxs.length > 0 ? selectedDateStr : "Month"})</span>
+              ${dayTxs.length > 0 ? `<button type="button" class="btn-secondary" id="showAllMonthBtn" style="padding:4px 8px;font-size:11px;">All Month</button>` : ""}
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }
+
+      function renderSavings() {
+        const totalSavings = state.transactions
+          .filter(t => t.bucket === "savings")
+          .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+        return `
+          <div class="glass-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <svg class="svg-icon" style="color:var(--gg-gold-deep);width:20px;height:20px;"><use href="#icon-key-vault"/></svg>
+              <span style="font-size:14px;font-weight:700;">Savings Vault</span>
+            </div>
+            <div class="metric-value value-updated-pulse" style="font-size:24px;color:var(--emerald);">${formatMoney(totalSavings)}</div>
+            <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">Target split allocation: ${state.splits.savings}%</div>
+          </div>
+
+          <div class="glass-card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Adjust Split Ratio (%)</div>
+            <form id="splitForm" class="split-grid">
+              <div class="split-box">
+                <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Needs %</label>
+                <input type="number" id="splitNeeds" class="ios-input" min="0" max="100" value="${state.splits.needs}" />
+              </div>
+              <div class="split-box">
+                <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Wants %</label>
+                <input type="number" id="splitWants" class="ios-input" min="0" max="100" value="${state.splits.wants}" />
+              </div>
+              <div class="split-box">
+                <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Savings %</label>
+                <input type="number" id="splitSavings" class="ios-input" min="0" max="100" value="${state.splits.savings}" />
+              </div>
+            </form>
+            <button type="button" id="saveSplitBtn" class="btn-primary" style="margin-top:10px;width:100%;justify-content:center;">Save Split Ratio</button>
+          </div>
+        `;
+      }
+
+      function renderProfile() {
+        const initials = (state.profile.name || "K").trim().charAt(0).toUpperCase() || "K";
+        const avatarContent = state.profile.avatarDataUrl
+          ? `<img src="${state.profile.avatarDataUrl}" alt="Profile Photo" />`
+          : initials;
+
+        return `
+          <div class="glass-card">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="avatar-circle" id="profileAvatarBox">${avatarContent}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:16px;font-weight:700;">${state.profile.name || "KeyCee"}</div>
+                <div style="font-size:12px;color:var(--ink-secondary);">Drive Sync: ${state.profile.driveConnected ? "Connected (Green)" : "Disconnected (Red)"}</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <label class="btn-primary" style="cursor:pointer;">
+                <span>Upload JPEG Photo</span>
+                <input type="file" id="jpegPhotoInput" accept=".jpg,.jpeg,image/jpeg" style="display:none;" />
+              </label>
+              ${state.profile.avatarDataUrl ? `<button type="button" class="btn-secondary" id="removePhotoBtn">Remove Photo</button>` : ""}
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Profile & Google Drive</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="profileNameInput" class="ios-input" value="${state.profile.name || ""}" placeholder="Display name" />
+              <input type="text" id="profileCurrencyInput" class="ios-input" style="width:74px;" value="${state.profile.currency || "₵"}" />
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-primary" id="saveProfileBtn" style="flex:1;justify-content:center;">Save Profile</button>
+              <button type="button" class="btn-secondary" id="toggleDriveBtn" style="flex:1;justify-content:center;">
+                <svg class="svg-icon"><use href="#icon-key-sync"/></svg>
+                <span>${state.profile.driveConnected ? "Disconnect Drive" : "Connect Drive"}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindViewEvents() {
+        const qeForm = document.getElementById("quickEntryForm");
+        if (qeForm) {
+          qeForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const title = document.getElementById("qeTitle").value.trim();
+            const amount = parseFloat(document.getElementById("qeAmount").value);
+            const type = document.getElementById("qeType").value;
+            const bucket = document.getElementById("qeBucket").value;
+            const dateVal = document.getElementById("qeDate").value;
+            if (!title || Number.isNaN(amount) || amount <= 0) return;
+
+            const parts = (dateVal || "").split("-");
+            const y = clampYear(parts[0] || state.selectedYear);
+            const m = parts[1] || String(state.selectedMonth + 1).padStart(2, "0");
+            const d = parts[2] || "01";
+
+            state.transactions.unshift({
+              id: "tx-" + Date.now(),
+              title,
+              amount,
+              type,
+              bucket,
+              date: `${y}-${m}-${d}`
+            });
+            persistState();
+            showToast("Saved to KeyCee’s SmartSplit L.");
+            render();
+          });
+        }
+
+        document.querySelectorAll(".cal-day[data-day]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedDay = parseInt(btn.getAttribute("data-day"), 10);
+            persistState();
+            render();
+          });
+        });
+
+        const showAllBtn = document.getElementById("showAllMonthBtn");
+        if (showAllBtn) {
+          showAllBtn.addEventListener("click", () => {
+            state.selectedDay = 0;
+            persistState();
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del");
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            persistState();
+            showToast("Entry removed");
+            render();
+          });
+        });
+
+        const saveSplitBtn = document.getElementById("saveSplitBtn");
+        if (saveSplitBtn) {
+          saveSplitBtn.addEventListener("click", () => {
+            const n = Math.max(0, Math.min(100, parseInt(document.getElementById("splitNeeds").value, 10) || 0));
+            const w = Math.max(0, Math.min(100, parseInt(document.getElementById("splitWants").value, 10) || 0));
+            const s = Math.max(0, Math.min(100, parseInt(document.getElementById("splitSavings").value, 10) || 0));
+            state.splits = { needs: n, wants: w, savings: s };
+            persistState();
+            showToast("Split ratio updated");
+            render();
+          });
+        }
+
+        const jpegInput = document.getElementById("jpegPhotoInput");
+        if (jpegInput) {
+          jpegInput.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const isJpegMime = file.type === "image/jpeg";
+            const isJpegExt = /\.(jpe?g)$/i.test(file.name || "");
+            if (!isJpegMime && !isJpegExt) {
+              showToast("Please choose a JPEG (.jpg / .jpeg) image");
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const size = 240;
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext("2d");
+                const side = Math.min(img.width, img.height);
+                const sx = (img.width - side) / 2;
+                const sy = (img.height - side) / 2;
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                state.profile.avatarDataUrl = canvas.toDataURL("image/jpeg", 0.84);
+                persistState();
+                updateTabAvatar();
+                showToast("JPEG profile photo updated");
+                render();
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const removePhotoBtn = document.getElementById("removePhotoBtn");
+        if (removePhotoBtn) {
+          removePhotoBtn.addEventListener("click", () => {
+            state.profile.avatarDataUrl = "";
+            persistState();
+            updateTabAvatar();
+            showToast("Profile photo removed");
+            render();
+          });
+        }
+
+        const saveProfileBtn = document.getElementById("saveProfileBtn");
+        if (saveProfileBtn) {
+          saveProfileBtn.addEventListener("click", () => {
+            state.profile.name = (document.getElementById("profileNameInput").value || "KeyCee").trim();
+            state.profile.currency = (document.getElementById("profileCurrencyInput").value || "₵").trim();
+            persistState();
+            updateTabAvatar();
+            showToast("Profile saved");
+            render();
+          });
+        }
+
+        const toggleDriveBtn = document.getElementById("toggleDriveBtn");
+        if (toggleDriveBtn) {
+          toggleDriveBtn.addEventListener("click", () => {
+            state.profile.driveConnected = !state.profile.driveConnected;
+            persistState();
+            updateDriveIndicator();
+            showToast(state.profile.driveConnected ? "Google Drive Sync ON" : "Google Drive Sync OFF");
+            render();
+          });
+        }
+      }
+
+      function render() {
+        updateDriveIndicator();
+        updateTabAvatar();
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("is-active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+
+        const container = document.getElementById("viewContainer");
+        container.classList.remove("ios-view-enter");
+        void container.offsetWidth;
+
+        if (state.activeTab === "transactions") {
+          container.innerHTML = renderTransactions();
+        } else if (state.activeTab === "savings") {
+          container.innerHTML = renderSavings();
+        } else if (state.activeTab === "profile") {
+          container.innerHTML = renderProfile();
+        } else {
+          container.innerHTML = renderDashboard();
+        }
+
+        container.classList.add("ios-view-enter");
+        bindViewEvents();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          persistState();
+          render();
+        });
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      initPeriodSelectors();
+      render();
+    })();
+  </script>
+</body>
+</html>
